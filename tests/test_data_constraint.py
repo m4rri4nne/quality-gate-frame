@@ -13,8 +13,7 @@ from tqf.core.context import RunContext
 from tqf.core.engine import Engine
 from tqf.core.models import Outcome, Run, RunResult
 
-SOURCE = "".join(f"def test_{n}(): assert 1
-" for n in "abcd")
+SOURCE = "\n".join(f"def test_{n}(): assert 1" for n in "abcd")
 
 
 def ctx_with(*results: tuple[str, Outcome, str]) -> RunContext:
