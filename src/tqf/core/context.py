@@ -10,8 +10,8 @@ from tqf.core.models import Run, TestCase
 
 
 def strip_params(name: str) -> str:
-    """`test_ok[chrome-1]` -> `test_ok` (parametrized pytest ids)."""
-    return name.split("[", 1)[0]
+    """`test_ok[chrome-1]` -> `test_ok`; `Add(1,2)` -> `Add` (pytest and NUnit/xUnit arguments)."""
+    return name.split("[", 1)[0].split("(", 1)[0]
 
 
 def _module_suffixes(file: str) -> list[str]:

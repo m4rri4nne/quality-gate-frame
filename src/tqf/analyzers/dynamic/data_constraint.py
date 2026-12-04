@@ -23,7 +23,7 @@ DEFAULT_PATTERNS = [
     r"no (test )?data(set)?",
     r"(missing|unavailable|stale|empty) (test )?data(set)?",
     r"(requires?|needs?|waiting for) (the )?(test )?data(set)?",
-    r"FileNotFoundError",
+    r"FileNotFound(Error|Exception)",
     r"No such file or directory",
     r"no such table",
     r"relation .* does not exist",

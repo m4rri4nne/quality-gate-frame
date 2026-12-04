@@ -33,3 +33,10 @@ uv run tqf analyze examples/bad_tests --junit "examples/reports/junit-*.xml"   #
 `DataConstraintAnalyzer`: TQ110 flags tests skipped/errored because test data is missing (matched on
 the JUnit message against configurable regexes) and reports `self_sufficient_tests_pct` against
 `--min-self-sufficient` (default 90). It is the DORA "test data doesn't constrain the tests" metric.
+
+### Result formats
+
+`--junit` auto-detects the format from the root element: JUnit XML (pytest, JUnit loggers), NUnit 3
+(`TestResult.xml`) and xUnit.net v2 (`-xml`). NUnit 2 and xUnit v3 are reported as unsupported.
+Parsing works for .NET files, but mapping results to tests (and so findings) still needs a C#
+discovery adapter; today only Python tests are discovered.

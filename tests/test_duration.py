@@ -3,8 +3,9 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from pathlib import Path
 
-from tqf.adapters.junit import load_runs, parse_junit
+from tqf.adapters.junit import parse_junit
 from tqf.adapters.pytest import PytestAdapter
+from tqf.adapters.results import load_runs
 from tqf.analyzers.dynamic.duration import DurationAnalyzer, DurationConfig
 from tqf.core.context import RunContext
 from tqf.core.engine import Engine

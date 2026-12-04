@@ -42,7 +42,7 @@ def analyze(
         list[str] | None,
         typer.Option(
             "--junit",
-            help="JUnit XML glob (repeatable). Enables dynamic analyzers; older runs = history.",
+            help="Result glob: JUnit, NUnit 3 or xUnit v2 XML (repeatable); older runs = history.",
         ),
     ] = None,
     slow_test: Annotated[

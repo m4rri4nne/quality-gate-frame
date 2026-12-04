@@ -5,8 +5,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
-from tqf.adapters.junit import load_runs
 from tqf.adapters.pytest import PytestAdapter
+from tqf.adapters.results import load_runs
 from tqf.analyzers.base import Analyzer
 from tqf.analyzers.dynamic.data_constraint import DataConstraintAnalyzer
 from tqf.analyzers.dynamic.duration import DurationAnalyzer
