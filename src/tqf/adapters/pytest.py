@@ -7,6 +7,7 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from tqf.adapters.paths import IGNORED_DIRS, display_path
+from tqf.adapters.python_facts import extract_facts
 from tqf.core.models import TestCase
 
 _FuncDef = ast.FunctionDef | ast.AsyncFunctionDef
@@ -66,6 +67,7 @@ class PytestAdapter:
                     node=node,
                     class_node=cls,
                     class_name=cls.name if cls else None,
+                    facts=extract_facts(node, cls),
                 )
             elif isinstance(node, ast.ClassDef) and cls is None and _is_test_class(node):
                 yield from self._collect(node.body, filename, node)

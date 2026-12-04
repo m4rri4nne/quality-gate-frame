@@ -17,6 +17,7 @@ from pathlib import Path
 import tree_sitter_c_sharp
 from tree_sitter import Language, Node, Parser
 
+from tqf.adapters.csharp_facts import extract_facts
 from tqf.adapters.paths import IGNORED_DIRS, display_path
 from tqf.core.models import TestCase
 
@@ -91,11 +92,17 @@ class CSharpAdapter:
     def parse_source(self, source: str, filename: str = "<memory>") -> list[TestCase]:
         root = _PARSER.parse(source.encode("utf-8")).root_node
         found: list[TestCase] = []
-        self._scan(root, filename, namespace="", classes=[], out=found)
+        self._scan(root, filename, namespace="", classes=[], class_attrs=[], out=found)
         return found
 
     def _scan(
-        self, container: Node, file: str, namespace: str, classes: list[str], out: list[TestCase]
+        self,
+        container: Node,
+        file: str,
+        namespace: str,
+        classes: list[str],
+        class_attrs: list[Node],
+        out: list[TestCase],
     ) -> None:
         for child in container.children:
             kind = child.type
@@ -106,12 +113,13 @@ class CSharpAdapter:
                 body = _body(child)
                 if body is not None:
                     inner = _join(namespace, _text(child.child_by_field_name("name")))
-                    self._scan(body, file, inner, classes, out)
+                    self._scan(body, file, inner, classes, class_attrs, out)
             elif kind in _TYPE_DECLARATIONS:
                 body = _body(child)
                 if body is not None:
                     name = _text(child.child_by_field_name("name"))
-                    self._scan(body, file, namespace, [*classes, name], out)
+                    attrs = [c for c in child.children if c.type == "attribute_list"]
+                    self._scan(body, file, namespace, [*classes, name], [*class_attrs, *attrs], out)
             elif kind == "method_declaration" and classes:
                 if _attribute_names(child) & TEST_ATTRIBUTES:
                     name_node = child.child_by_field_name("name")
@@ -126,5 +134,6 @@ class CSharpAdapter:
                             class_name=".".join(classes),
                             namespace=namespace or None,
                             language="csharp",
+                            facts=extract_facts(child, class_attrs),
                         )
                     )

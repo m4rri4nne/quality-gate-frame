@@ -49,5 +49,8 @@ so the dynamic analyzers (TQ101, TQ102, TQ110) work on .NET result files:
 uv run tqf analyze examples/csharp_tests --junit "examples/reports_dotnet/TestResult-*.xml"
 ```
 
-Not yet available for C#: the static rules (TQ001/TQ002/TQ004 are Python-only and are skipped), and
-tests inherited from a base class.
+Static rules are shared across languages: each adapter extracts neutral `TestFacts` (assertions and
+skip markers) from its syntax tree, and TQ001/TQ002/TQ004 read only those facts. C# understands
+NUnit/xUnit/MSTest `Assert.*`, FluentAssertions, Shouldly and mock `Verify`/`Received`; a test using
+another assertion library looks assertion-free, so extend the sets in
+`src/tqf/adapters/csharp_facts.py`. Tests inherited from a base class are not mapped.

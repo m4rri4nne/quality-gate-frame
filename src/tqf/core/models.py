@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import ast
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Literal
@@ -26,12 +25,46 @@ class Finding:
     source: str = "static"  # static | flaky | mutation | agent
 
 
+AssertionKind = Literal["constant", "self_compare", "not_none", "other"]
+
+
+@dataclass(frozen=True)
+class AssertionInfo:
+    """An assertion-like construct found in a test body."""
+
+    line: int
+    kind: AssertionKind  # constant: always true; self_compare: x == x; not_none: only `!= null`
+
+
+@dataclass(frozen=True)
+class SkipInfo:
+    """A skip / expected-failure marker (decorator, attribute or call in the body)."""
+
+    line: int
+    marker: str  # display text, e.g. "@pytest.mark.skip", "[Ignore]", "Assert.Ignore()"
+    has_reason: bool
+    can_have_reason: bool = True  # False for markers that have no way to carry one
+
+
+@dataclass
+class TestFacts:
+    """Language-neutral description of a test, filled by the adapter's extractor.
+
+    Rules read only this, so one rule works for every language.
+    """
+
+    __test__ = False
+
+    assertions: list[AssertionInfo] = field(default_factory=list)
+    skips: list[SkipInfo] = field(default_factory=list)
+
+
 @dataclass
 class TestCase:
     """A single test discovered by an adapter (any language).
 
-    `node` / `class_node` are the language's own syntax nodes: `ast` nodes for Python,
-    tree-sitter nodes for C#. Rules declare which languages they understand.
+    `node` / `class_node` are the language's own syntax nodes (`ast` for Python, tree-sitter for
+    C#); only the adapter's extractor looks at them. Rules use `facts`.
     """
 
     __test__ = False  # keep pytest from trying to collect this class
@@ -45,16 +78,11 @@ class TestCase:
     class_name: str | None = None  # nested classes joined with "."
     namespace: str | None = None  # C# only
     language: str = "python"
+    facts: TestFacts = field(default_factory=TestFacts)
 
     @property
     def qualified_name(self) -> str:
         return f"{self.class_name}::{self.name}" if self.class_name else self.name
-
-    @property
-    def decorators(self) -> list[ast.expr]:
-        """Python only: decorators on the test itself plus those inherited from its class."""
-        inherited: list[ast.expr] = self.class_node.decorator_list if self.class_node else []
-        return [*inherited, *self.node.decorator_list]
 
 
 Outcome = Literal["passed", "failed", "error", "skipped"]

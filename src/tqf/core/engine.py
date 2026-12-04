@@ -56,8 +56,7 @@ class Engine:
         findings: list[Finding] = []
         for test in report.tests:
             for rule in self.rules:
-                if test.language in rule.languages:
-                    findings.extend(rule.check(test))
+                findings.extend(rule.check(test))
 
         if junit:
             runs, run_errors = load_runs(list(junit))

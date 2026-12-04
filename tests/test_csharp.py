@@ -121,7 +121,13 @@ def test_engine_discovers_example_csharp_tests() -> None:
         "InventoryTests::ReservesStock",
         "InventoryTests::Restocks",
     ]
-    assert report.findings == []  # Python-only rules are not applied to C# tests
+    got = {(f.rule_id, f.test) for f in report.findings}
+    assert got == {
+        ("TQ001", "CartTests::TotalIsComputed"),  # only awaits a delay
+        ("TQ002", "InventoryTests::ReservesStock"),  # Assert.True(true)
+        ("TQ001", "InventoryTests.Nested::HandlesEmpty"),
+        ("TQ004", "InventoryTests.Nested::HandlesEmpty"),  # [Fact(Skip = "")]
+    }
 
 
 def test_engine_dynamic_analysis_on_csharp_with_nunit_results() -> None:
@@ -129,7 +135,7 @@ def test_engine_dynamic_analysis_on_csharp_with_nunit_results() -> None:
         [EXAMPLES / "csharp_tests"],
         junit=[str(EXAMPLES / "reports_dotnet" / "TestResult-*.xml")],
     )
-    got = {(f.rule_id, f.test) for f in report.findings}
+    got = {(f.rule_id, f.test) for f in report.findings if f.source != "static"}
     assert got == {
         ("TQ101", "CartTests::TotalIsComputed"),
         ("TQ102", "CartTests::TotalIsComputed"),
