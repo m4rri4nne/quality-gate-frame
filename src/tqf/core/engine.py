@@ -8,6 +8,7 @@ from pathlib import Path
 from tqf.adapters.junit import load_runs
 from tqf.adapters.pytest import PytestAdapter
 from tqf.analyzers.base import Analyzer
+from tqf.analyzers.dynamic.data_constraint import DataConstraintAnalyzer
 from tqf.analyzers.dynamic.duration import DurationAnalyzer
 from tqf.analyzers.static.rules import BUILTIN_RULES
 from tqf.core.context import RunContext
@@ -29,7 +30,11 @@ class Engine:
     ):
         self.rules = list(rules) if rules is not None else load_rules()
         self.adapter = adapter or PytestAdapter()
-        self.analyzers = list(analyzers) if analyzers is not None else [DurationAnalyzer()]
+        self.analyzers: list[Analyzer] = (
+            list(analyzers)
+            if analyzers is not None
+            else [DurationAnalyzer(), DataConstraintAnalyzer()]
+        )
 
     def analyze(self, paths: Sequence[Path], junit: Sequence[str] = ()) -> Report:
         """Static pass over `paths`; plus the dynamic analyzers when JUnit globs are given."""

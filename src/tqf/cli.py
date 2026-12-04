@@ -10,6 +10,7 @@ from rich.console import Console
 from rich.table import Table
 
 from tqf import __version__
+from tqf.analyzers.dynamic.data_constraint import DataConstraintAnalyzer, DataConstraintConfig
 from tqf.analyzers.dynamic.duration import DurationAnalyzer, DurationConfig
 from tqf.core.engine import Engine, load_rules
 from tqf.reporters import console as console_reporter
@@ -50,10 +51,14 @@ def analyze(
     suite_budget: Annotated[
         float, typer.Option(help="Suite time budget in seconds (DORA: under 10 minutes).")
     ] = 600.0,
+    min_self_sufficient: Annotated[
+        float, typer.Option(help="Minimum % of tests that run without missing test data.")
+    ] = 90.0,
 ) -> None:
     """Analyze the quality of the tests under PATHS (default: current directory)."""
     cfg = DurationConfig(slow_test_seconds=slow_test, suite_budget_seconds=suite_budget)
-    engine = Engine(analyzers=[DurationAnalyzer(cfg)])
+    data_cfg = DataConstraintConfig(min_self_sufficient_pct=min_self_sufficient)
+    engine = Engine(analyzers=[DurationAnalyzer(cfg), DataConstraintAnalyzer(data_cfg)])
     report = engine.analyze(paths or [Path(".")], junit=junit or [])
     console_reporter.render(report)
 

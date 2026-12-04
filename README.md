@@ -29,3 +29,7 @@ uv run tqf analyze examples/bad_tests --junit "examples/reports/junit-*.xml"   #
 
 `DurationAnalyzer`: TQ101 (slow test), TQ102 (regression vs. the test's own median), and the
 `suite_duration` metric checked against the 10-minute DORA budget.
+
+`DataConstraintAnalyzer`: TQ110 flags tests skipped/errored because test data is missing (matched on
+the JUnit message against configurable regexes) and reports `self_sufficient_tests_pct` against
+`--min-self-sufficient` (default 90). It is the DORA "test data doesn't constrain the tests" metric.

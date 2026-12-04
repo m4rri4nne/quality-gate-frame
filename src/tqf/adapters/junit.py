@@ -9,15 +9,21 @@ from xml.etree import ElementTree as ET
 
 from tqf.core.models import Outcome, Run, RunResult
 
+_MAX_MESSAGE = 500
+_CHILD_OUTCOMES: tuple[tuple[str, Outcome], ...] = (
+    ("failure", "failed"),
+    ("error", "error"),
+    ("skipped", "skipped"),
+)
 
-def _outcome(case: ET.Element) -> Outcome:
-    if case.find("failure") is not None:
-        return "failed"
-    if case.find("error") is not None:
-        return "error"
-    if case.find("skipped") is not None:
-        return "skipped"
-    return "passed"
+
+def _outcome_and_message(case: ET.Element) -> tuple[Outcome, str]:
+    for tag, outcome in _CHILD_OUTCOMES:
+        child = case.find(tag)
+        if child is not None:
+            text = child.get("message") or (child.text or "")
+            return outcome, " ".join(text.split())[:_MAX_MESSAGE]
+    return "passed", ""
 
 
 def _parse_timestamp(value: str | None, fallback: datetime) -> datetime:
@@ -47,16 +53,19 @@ def parse_junit(path: Path) -> Run:
 
     suites = [root] if root.tag == "testsuite" else list(root.iter("testsuite"))
     stamps = [_parse_timestamp(s.get("timestamp"), mtime) for s in suites if s.get("timestamp")]
-    results = tuple(
-        RunResult(
-            classname=case.get("classname", ""),
-            name=case.get("name", ""),
-            outcome=_outcome(case),
-            duration=_float(case.get("time")),
+    results = []
+    for case in root.iter("testcase"):
+        outcome, message = _outcome_and_message(case)
+        results.append(
+            RunResult(
+                classname=case.get("classname", ""),
+                name=case.get("name", ""),
+                outcome=outcome,
+                duration=_float(case.get("time")),
+                message=message,
+            )
         )
-        for case in root.iter("testcase")
-    )
-    return Run(source=path.as_posix(), timestamp=min(stamps, default=mtime), results=results)
+    return Run(source=path.as_posix(), timestamp=min(stamps, default=mtime), results=tuple(results))
 
 
 def load_runs(patterns: list[str]) -> tuple[list[Run], list[str]]:

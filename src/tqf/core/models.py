@@ -65,6 +65,7 @@ class RunResult:
     name: str
     outcome: Outcome
     duration: float  # seconds
+    message: str = ""  # reason/error text of a skipped, failed or errored result
 
 
 @dataclass(frozen=True)
@@ -88,11 +89,18 @@ class Metric:
     name: str
     value: float
     unit: str = ""
-    threshold: float | None = None  # the value must stay <= threshold
+    threshold: float | None = None
+    direction: Literal["max", "min"] = "max"  # "max": value <= threshold; "min": value >= threshold
 
     @property
     def ok(self) -> bool | None:
-        return None if self.threshold is None else self.value <= self.threshold
+        if self.threshold is None:
+            return None
+        return (
+            self.value <= self.threshold
+            if self.direction == "max"
+            else self.value >= self.threshold
+        )
 
 
 @dataclass

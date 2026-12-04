@@ -34,7 +34,8 @@ def render(report: Report, console: Console | None = None) -> None:
     if report.metrics:
         metrics = Table(title="Metrics", show_header=False, box=None, title_justify="left")
         for m in report.metrics:
-            limit = f" (limit {m.threshold:g})" if m.threshold is not None else ""
+            bound = "limit" if m.direction == "max" else "min"
+            limit = f" ({bound} {m.threshold:g})" if m.threshold is not None else ""
             style = {True: "green", False: "bold red", None: "white"}[m.ok]
             metrics.add_row(m.name, f"[{style}]{m.value:g} {m.unit}[/{style}]{limit}")
         console.print()

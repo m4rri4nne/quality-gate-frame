@@ -3,7 +3,7 @@
 <testcase classname="test_cart_pytest" name="test_add_runs" time="2.4"/>
 <testcase classname="test_cart_pytest" name="test_total_sums_items" time="1.9"/>
 <testcase classname="test_cart_pytest" name="test_discount_applied[0.1]" time="0.01"/>
-<testcase classname="test_cart_pytest" name="test_discount_applied[0.2]" time="0.01"/>
-<testcase classname="test_cart_unittest.CartTests" name="test_total" time="0.02"/>
+<testcase classname="test_cart_pytest" name="test_discount_applied[0.2]" time="0"><skipped message="no dataset available for coupons"/></testcase>
+<testcase classname="test_cart_unittest.CartTests" name="test_total" time="0.02"><error message="FileNotFoundError: data/prices.csv"/></testcase>
 <testcase classname="test_old" name="test_removed_long_ago" time="0.3"/>
 </testsuite></testsuites>
