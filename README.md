@@ -54,3 +54,25 @@ skip markers) from its syntax tree, and TQ001/TQ002/TQ004 read only those facts.
 NUnit/xUnit/MSTest `Assert.*`, FluentAssertions, Shouldly and mock `Verify`/`Received`; a test using
 another assertion library looks assertion-free, so extend the sets in
 `src/tqf/adapters/csharp/facts.py`. Tests inherited from a base class are not mapped.
+
+### TypeScript support (Playwright, Jest, Vitest, Mocha)
+
+`tqf analyze` also discovers TypeScript tests (`*.spec.ts`, `*.test.ts`, `.tsx/.mts/.cts`, or anything
+under `__tests__/`; a file named explicitly is always read) via tree-sitter. It understands
+`test` / `it` / `describe`, `test.describe(.serial/.parallel)`, `.only/.skip/.fixme/.fail`, `.each`,
+`xit`/`xtest`/`xdescribe`, and tests declared in loops. Hooks, `test.use`, `test.extend` and
+`test.step` are ignored. A test is identified by file + title path (`describe › test`).
+
+Results map from Playwright's JUnit reporter (`classname` = file, `name` = `describe › test`), Vitest's
+(`describe > test`) and jest-junit's defaults (title only; ambiguous titles are ignored):
+
+```bash
+npx playwright test --reporter=junit          # PLAYWRIGHT_JUNIT_OUTPUT_FILE=reports/junit-1.xml
+uv run tqf analyze examples/typescript_tests --junit "reports/junit-*.xml"
+```
+
+Facts: `expect(...)` chains (incl. `expect.soft`/`expect.poll`, chai) and `assert`/`assert.*` count as
+assertions; skips are `it.skip`, `test.fixme('t', fn)`, `describe.skip`, and Playwright's in-test or
+in-describe `test.skip(cond, 'reason')`. Limits: assertions inside helper functions / page objects are
+not seen, and tests with runtime-built titles (`${x}`, `%s`) cannot be matched to results. JavaScript
+files are not discovered. Extend the sets in `src/tqf/adapters/typescript/facts.py` for other libraries.

@@ -17,6 +17,9 @@ IGNORED_DIRS = {
     "bin",
     "obj",
     "packages",
+    "coverage",
+    "playwright-report",
+    "test-results",
 }
 
 

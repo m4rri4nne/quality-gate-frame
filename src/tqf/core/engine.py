@@ -9,6 +9,7 @@ from tqf.adapters.base import Adapter
 from tqf.adapters.csharp import CSharpAdapter
 from tqf.adapters.python import PytestAdapter
 from tqf.adapters.results import load_runs
+from tqf.adapters.typescript import TypeScriptAdapter
 from tqf.analyzers.base import Analyzer
 from tqf.analyzers.dynamic.data_constraint import DataConstraintAnalyzer
 from tqf.analyzers.dynamic.duration import DurationAnalyzer
@@ -32,7 +33,9 @@ class Engine:
     ):
         self.rules = list(rules) if rules is not None else load_rules()
         self.adapters: list[Adapter] = (
-            list(adapters) if adapters is not None else [PytestAdapter(), CSharpAdapter()]
+            list(adapters)
+            if adapters is not None
+            else [PytestAdapter(), CSharpAdapter(), TypeScriptAdapter()]
         )
         self.analyzers: list[Analyzer] = (
             list(analyzers)
