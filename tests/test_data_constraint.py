@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from tqf.adapters.junit import parse_junit
-from tqf.adapters.pytest import PytestAdapter
+from tqf.adapters.python import PytestAdapter
+from tqf.adapters.results.junit import parse_junit
 from tqf.analyzers.dynamic.data_constraint import DataConstraintAnalyzer, DataConstraintConfig
 from tqf.core.context import RunContext
 from tqf.core.engine import Engine

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import textwrap
 
-from tqf.adapters.pytest import PytestAdapter
+from tqf.adapters.python import PytestAdapter
 from tqf.analyzers.static.rules import NoAssertion, TrivialAssertion, UndocumentedSkip
 from tqf.core.models import Finding
 from tqf.core.rule import Rule

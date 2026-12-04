@@ -53,4 +53,4 @@ Static rules are shared across languages: each adapter extracts neutral `TestFac
 skip markers) from its syntax tree, and TQ001/TQ002/TQ004 read only those facts. C# understands
 NUnit/xUnit/MSTest `Assert.*`, FluentAssertions, Shouldly and mock `Verify`/`Received`; a test using
 another assertion library looks assertion-free, so extend the sets in
-`src/tqf/adapters/csharp_facts.py`. Tests inherited from a base class are not mapped.
+`src/tqf/adapters/csharp/facts.py`. Tests inherited from a base class are not mapped.

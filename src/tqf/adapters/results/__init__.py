@@ -6,7 +6,8 @@ import glob
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from tqf.adapters import junit, nunit, xunit
+from tqf.adapters.csharp import nunit, xunit
+from tqf.adapters.results import junit
 from tqf.core.models import Run
 
 _FORMATS = {

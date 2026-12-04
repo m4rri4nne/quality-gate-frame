@@ -7,7 +7,7 @@ from pathlib import Path
 
 from tqf.adapters.base import Adapter
 from tqf.adapters.csharp import CSharpAdapter
-from tqf.adapters.pytest import PytestAdapter
+from tqf.adapters.python import PytestAdapter
 from tqf.adapters.results import load_runs
 from tqf.analyzers.base import Analyzer
 from tqf.analyzers.dynamic.data_constraint import DataConstraintAnalyzer

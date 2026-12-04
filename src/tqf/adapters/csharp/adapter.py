@@ -17,7 +17,7 @@ from pathlib import Path
 import tree_sitter_c_sharp
 from tree_sitter import Language, Node, Parser
 
-from tqf.adapters.csharp_facts import extract_facts
+from tqf.adapters.csharp.facts import extract_facts
 from tqf.adapters.paths import IGNORED_DIRS, display_path
 from tqf.core.models import TestCase
 

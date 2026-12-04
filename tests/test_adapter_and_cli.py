@@ -4,7 +4,7 @@ from pathlib import Path
 
 from typer.testing import CliRunner
 
-from tqf.adapters.pytest import PytestAdapter
+from tqf.adapters.python import PytestAdapter
 from tqf.cli import app
 from tqf.core.engine import Engine
 

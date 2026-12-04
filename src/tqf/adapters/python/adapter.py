@@ -7,7 +7,7 @@ from collections.abc import Iterable, Iterator
 from pathlib import Path
 
 from tqf.adapters.paths import IGNORED_DIRS, display_path
-from tqf.adapters.python_facts import extract_facts
+from tqf.adapters.python.facts import extract_facts
 from tqf.core.models import TestCase
 
 _FuncDef = ast.FunctionDef | ast.AsyncFunctionDef
