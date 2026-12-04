@@ -22,8 +22,10 @@ _IGNORED_DIRS = {
 _FuncDef = ast.FunctionDef | ast.AsyncFunctionDef
 
 
+# Pattern of the file, it will applies only to Python projects - Need to change in the future for
+# other languages.
 def _is_test_file(path: Path) -> bool:
-    return path.suffix == ".py" and (path.name.startswith("test_") or path.stem.endswith("_test")) # Pattern of the file, it will applies only to Python projects - Need to change in the future for other languages.
+    return path.suffix == ".py" and (path.name.startswith("test_") or path.stem.endswith("_test"))
 
 
 def _display_path(path: Path) -> str:
@@ -31,6 +33,7 @@ def _display_path(path: Path) -> str:
         return path.resolve().relative_to(Path.cwd().resolve()).as_posix()
     except ValueError:
         return path.as_posix()
+
 
 # Check if the class in the file is a test class, can applies to Python projects only.
 def _is_test_class(node: ast.ClassDef) -> bool:

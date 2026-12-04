@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-tqf = "tqf.cli:app"
+tqf = "tqf.cli:run"
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
@@ -41,4 +41,5 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.mypy]
 strict = true
+plugins = ["pydantic.mypy"]
 files = ["src", "tests"]

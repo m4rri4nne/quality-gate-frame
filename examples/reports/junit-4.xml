@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites><testsuite name="pytest" tests="5" timestamp="2026-12-04T10:00:00+00:00">
+<testcase classname="test_cart_pytest" name="test_add_runs" time="2.4"/>
+<testcase classname="test_cart_pytest" name="test_total_sums_items" time="1.9"/>
+<testcase classname="test_cart_pytest" name="test_discount_applied[0.1]" time="0.01"/>
+<testcase classname="test_cart_pytest" name="test_discount_applied[0.2]" time="0.01"/>
+<testcase classname="test_cart_unittest.CartTests" name="test_total" time="0.02"/>
+<testcase classname="test_old" name="test_removed_long_ago" time="0.3"/>
+</testsuite></testsuites>

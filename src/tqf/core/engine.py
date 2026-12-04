@@ -5,8 +5,12 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
+from tqf.adapters.junit import load_runs
 from tqf.adapters.pytest import PytestAdapter
+from tqf.analyzers.base import Analyzer
+from tqf.analyzers.dynamic.duration import DurationAnalyzer
 from tqf.analyzers.static.rules import BUILTIN_RULES
+from tqf.core.context import RunContext
 from tqf.core.models import Finding, Report
 from tqf.core.rule import Rule
 
@@ -17,11 +21,18 @@ def load_rules() -> list[Rule]:
 
 
 class Engine:
-    def __init__(self, rules: Iterable[Rule] | None = None, adapter: PytestAdapter | None = None):
+    def __init__(
+        self,
+        rules: Iterable[Rule] | None = None,
+        adapter: PytestAdapter | None = None,
+        analyzers: Iterable[Analyzer] | None = None,
+    ):
         self.rules = list(rules) if rules is not None else load_rules()
         self.adapter = adapter or PytestAdapter()
+        self.analyzers = list(analyzers) if analyzers is not None else [DurationAnalyzer()]
 
-    def analyze(self, paths: Sequence[Path]) -> Report:
+    def analyze(self, paths: Sequence[Path], junit: Sequence[str] = ()) -> Report:
+        """Static pass over `paths`; plus the dynamic analyzers when JUnit globs are given."""
         report = Report()
         for path in self.adapter.find_files(paths):
             try:
@@ -36,5 +47,26 @@ class Engine:
         for test in report.tests:
             for rule in self.rules:
                 findings.extend(rule.check(test))
+
+        if junit:
+            runs, run_errors = load_runs(list(junit))
+            report.errors.extend(run_errors)
+            if not runs:
+                report.notes.append("no JUnit results matched; dynamic analyzers skipped")
+            else:
+                ctx = RunContext(tests=report.tests, runs=runs)
+                orphans = sum(
+                    1 for r in runs[-1].results if ctx.lookup(r.classname, r.name) is None
+                )
+                report.notes.append(f"{len(runs)} run(s) read; latest: {runs[-1].source}")
+                if orphans:
+                    report.notes.append(
+                        f"{orphans} result(s) in the latest run match no discovered test (ignored)"
+                    )
+                for analyzer in self.analyzers:
+                    result = analyzer.run(ctx)
+                    findings.extend(result.findings)
+                    report.metrics.extend(result.metrics)
+
         report.findings = sorted(findings, key=lambda f: (f.file, f.line, f.rule_id))
         return report

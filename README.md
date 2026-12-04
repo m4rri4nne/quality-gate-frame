@@ -16,3 +16,16 @@ uv run ruff check . && uv run mypy
 
 Phase 1 (core): pytest/unittest discovery via `ast`, rules TQ001 (no assertion), TQ002 (trivial assertion),
 TQ004 (skip/xfail without reason), console reporter. `examples/bad_tests` is the demo target.
+
+## Dynamic analysis (after the test run)
+
+TQF never runs your tests. Run them as usual with `pytest --junitxml=reports/junit-<run>.xml`, then
+analyze the artifacts in a separate, non-blocking step; older files act as history:
+
+```bash
+uv run tqf analyze tests --junit "reports/junit-*.xml" --slow-test 1.0 --suite-budget 600
+uv run tqf analyze examples/bad_tests --junit "examples/reports/junit-*.xml"   # demo
+```
+
+`DurationAnalyzer`: TQ101 (slow test), TQ102 (regression vs. the test's own median), and the
+`suite_duration` metric checked against the 10-minute DORA budget.

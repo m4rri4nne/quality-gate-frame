@@ -28,6 +28,18 @@ def render(report: Report, console: Console | None = None) -> None:
                 highlight=False,
             )
 
+    for note in report.notes:
+        console.print(f"[dim]{note}[/dim]", highlight=False)
+
+    if report.metrics:
+        metrics = Table(title="Metrics", show_header=False, box=None, title_justify="left")
+        for m in report.metrics:
+            limit = f" (limit {m.threshold:g})" if m.threshold is not None else ""
+            style = {True: "green", False: "bold red", None: "white"}[m.ok]
+            metrics.add_row(m.name, f"[{style}]{m.value:g} {m.unit}[/{style}]{limit}")
+        console.print()
+        console.print(metrics)
+
     summary = Table(title="Summary", show_header=False, box=None, title_justify="left")
     summary.add_row("Files", str(len(report.files)))
     summary.add_row("Tests", str(len(report.tests)))

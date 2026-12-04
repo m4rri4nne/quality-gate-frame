@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Literal
 
 Severity = Literal["info", "warn", "error"]
@@ -53,12 +54,61 @@ class TestCase:
         return [*inherited, *self.node.decorator_list]
 
 
+Outcome = Literal["passed", "failed", "error", "skipped"]
+
+
+@dataclass(frozen=True)
+class RunResult:
+    """One `<testcase>` from a JUnit XML file (a single execution of a test)."""
+
+    classname: str
+    name: str
+    outcome: Outcome
+    duration: float  # seconds
+
+
+@dataclass(frozen=True)
+class Run:
+    """One test-suite execution, i.e. one JUnit XML file."""
+
+    source: str
+    timestamp: datetime
+    results: tuple[RunResult, ...]
+
+    @property
+    def duration(self) -> float:
+        """Sum of per-test times (not wall-clock: parallel runs make this larger)."""
+        return sum(r.duration for r in self.results)
+
+
+@dataclass(frozen=True)
+class Metric:
+    """A suite-level measurement (as opposed to a per-test Finding)."""
+
+    name: str
+    value: float
+    unit: str = ""
+    threshold: float | None = None  # the value must stay <= threshold
+
+    @property
+    def ok(self) -> bool | None:
+        return None if self.threshold is None else self.value <= self.threshold
+
+
+@dataclass
+class AnalysisResult:
+    findings: list[Finding] = field(default_factory=list)
+    metrics: list[Metric] = field(default_factory=list)
+
+
 @dataclass
 class Report:
     tests: list[TestCase] = field(default_factory=list)
     findings: list[Finding] = field(default_factory=list)
+    metrics: list[Metric] = field(default_factory=list)
     files: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)  # files that could not be parsed
+    notes: list[str] = field(default_factory=list)  # non-fatal remarks (orphan results, ...)
 
     def count(self, severity: Severity) -> int:
         return sum(1 for f in self.findings if f.severity == severity)
