@@ -1,0 +1,37 @@
+"""Colored console reporter."""
+
+from __future__ import annotations
+
+from itertools import groupby
+
+from rich.console import Console
+from rich.table import Table
+
+from tqf.core.models import Report
+
+_STYLE = {"error": "bold red", "warn": "yellow", "info": "cyan"}
+
+
+def render(report: Report, console: Console | None = None) -> None:
+    console = console or Console()
+
+    for err in report.errors:
+        console.print(f"[red]could not parse[/red] {err}", markup=True, highlight=False)
+
+    for file, group in groupby(report.findings, key=lambda f: f.file):
+        console.print(f"\n[bold]{file}[/bold]", highlight=False)
+        for f in group:
+            style = _STYLE[f.severity]
+            console.print(
+                f"  {f.line:>4}  [{style}]{f.severity:<5}[/{style}]  {f.rule_id}  "
+                f"[dim]{f.test}[/dim]  {f.message}",
+                highlight=False,
+            )
+
+    summary = Table(title="Summary", show_header=False, box=None, title_justify="left")
+    summary.add_row("Files", str(len(report.files)))
+    summary.add_row("Tests", str(len(report.tests)))
+    for sev in ("error", "warn", "info"):
+        summary.add_row(sev, f"[{_STYLE[sev]}]{report.count(sev)}[/{_STYLE[sev]}]")
+    console.print()
+    console.print(summary)
