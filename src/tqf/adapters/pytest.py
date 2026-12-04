@@ -6,19 +6,9 @@ import ast
 from collections.abc import Iterable, Iterator
 from pathlib import Path
 
+from tqf.adapters.paths import IGNORED_DIRS, display_path
 from tqf.core.models import TestCase
 
-_IGNORED_DIRS = {
-    ".git",
-    ".venv",
-    "venv",
-    "__pycache__",
-    "node_modules",
-    ".tox",
-    ".mypy_cache",
-    "build",
-    "dist",
-}
 _FuncDef = ast.FunctionDef | ast.AsyncFunctionDef
 
 
@@ -28,14 +18,6 @@ def _is_test_file(path: Path) -> bool:
     return path.suffix == ".py" and (path.name.startswith("test_") or path.stem.endswith("_test"))
 
 
-def _display_path(path: Path) -> str:
-    try:
-        return path.resolve().relative_to(Path.cwd().resolve()).as_posix()
-    except ValueError:
-        return path.as_posix()
-
-
-# Check if the class in the file is a test class, can applies to Python projects only.
 def _is_test_class(node: ast.ClassDef) -> bool:
     if node.name.startswith("Test"):
         return True
@@ -59,7 +41,7 @@ class PytestAdapter:
                 files.update(
                     f
                     for f in p.rglob("*.py")
-                    if _is_test_file(f) and not _IGNORED_DIRS.intersection(f.relative_to(p).parts)
+                    if _is_test_file(f) and not IGNORED_DIRS.intersection(f.relative_to(p).parts)
                 )
         return sorted(files)
 
@@ -69,7 +51,7 @@ class PytestAdapter:
         return list(self._collect(tree.body, filename, None))
 
     def parse_file(self, path: Path) -> list[TestCase]:
-        return self.parse_source(path.read_text(encoding="utf-8-sig"), _display_path(path))
+        return self.parse_source(path.read_text(encoding="utf-8-sig"), display_path(path))
 
     def _collect(
         self, body: list[ast.stmt], filename: str, cls: ast.ClassDef | None
@@ -83,6 +65,7 @@ class PytestAdapter:
                     end_line=node.end_lineno or node.lineno,
                     node=node,
                     class_node=cls,
+                    class_name=cls.name if cls else None,
                 )
             elif isinstance(node, ast.ClassDef) and cls is None and _is_test_class(node):
                 yield from self._collect(node.body, filename, node)

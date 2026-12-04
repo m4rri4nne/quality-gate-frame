@@ -11,6 +11,7 @@ class Rule:
     id: ClassVar[str]
     title: ClassVar[str]
     default_severity: ClassVar[Severity]
+    languages: ClassVar[tuple[str, ...]] = ("python",)  # TestCase.language values it understands
 
     def check(self, test: TestCase) -> list[Finding]:
         raise NotImplementedError

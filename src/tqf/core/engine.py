@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
+from tqf.adapters.base import Adapter
+from tqf.adapters.csharp import CSharpAdapter
 from tqf.adapters.pytest import PytestAdapter
 from tqf.adapters.results import load_runs
 from tqf.analyzers.base import Analyzer
@@ -25,11 +27,13 @@ class Engine:
     def __init__(
         self,
         rules: Iterable[Rule] | None = None,
-        adapter: PytestAdapter | None = None,
+        adapters: Iterable[Adapter] | None = None,
         analyzers: Iterable[Analyzer] | None = None,
     ):
         self.rules = list(rules) if rules is not None else load_rules()
-        self.adapter = adapter or PytestAdapter()
+        self.adapters: list[Adapter] = (
+            list(adapters) if adapters is not None else [PytestAdapter(), CSharpAdapter()]
+        )
         self.analyzers: list[Analyzer] = (
             list(analyzers)
             if analyzers is not None
@@ -39,19 +43,21 @@ class Engine:
     def analyze(self, paths: Sequence[Path], junit: Sequence[str] = ()) -> Report:
         """Static pass over `paths`; plus the dynamic analyzers when JUnit globs are given."""
         report = Report()
-        for path in self.adapter.find_files(paths):
-            try:
-                tests = self.adapter.parse_file(path)
-            except (SyntaxError, UnicodeDecodeError) as exc:
-                report.errors.append(f"{path.as_posix()}: {exc}")
-                continue
-            report.files.append(path.as_posix())
-            report.tests.extend(tests)
+        for adapter in self.adapters:
+            for path in adapter.find_files(paths):
+                try:
+                    tests = adapter.parse_file(path)
+                except (SyntaxError, UnicodeDecodeError) as exc:
+                    report.errors.append(f"{path.as_posix()}: {exc}")
+                    continue
+                report.files.append(path.as_posix())
+                report.tests.extend(tests)
 
         findings: list[Finding] = []
         for test in report.tests:
             for rule in self.rules:
-                findings.extend(rule.check(test))
+                if test.language in rule.languages:
+                    findings.extend(rule.check(test))
 
         if junit:
             runs, run_errors = load_runs(list(junit))

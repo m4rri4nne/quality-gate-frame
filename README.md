@@ -38,5 +38,16 @@ the JUnit message against configurable regexes) and reports `self_sufficient_tes
 
 `--junit` auto-detects the format from the root element: JUnit XML (pytest, JUnit loggers), NUnit 3
 (`TestResult.xml`) and xUnit.net v2 (`-xml`). NUnit 2 and xUnit v3 are reported as unsupported.
-Parsing works for .NET files, but mapping results to tests (and so findings) still needs a C#
-discovery adapter; today only Python tests are discovered.
+
+### C# support
+
+`tqf analyze` also discovers C# tests (`*.cs`, via tree-sitter): NUnit (`[Test]`, `[TestCase]`),
+xUnit (`[Fact]`, `[Theory]`) and MSTest (`[TestMethod]`). Results map by `Namespace.Class` + method,
+so the dynamic analyzers (TQ101, TQ102, TQ110) work on .NET result files:
+
+```bash
+uv run tqf analyze examples/csharp_tests --junit "examples/reports_dotnet/TestResult-*.xml"
+```
+
+Not yet available for C#: the static rules (TQ001/TQ002/TQ004 are Python-only and are skipped), and
+tests inherited from a base class.

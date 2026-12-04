@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Literal
+from typing import Any, Literal
 
 Severity = Literal["info", "warn", "error"]
 
@@ -28,7 +28,11 @@ class Finding:
 
 @dataclass
 class TestCase:
-    """A single test function discovered by an adapter."""
+    """A single test discovered by an adapter (any language).
+
+    `node` / `class_node` are the language's own syntax nodes: `ast` nodes for Python,
+    tree-sitter nodes for C#. Rules declare which languages they understand.
+    """
 
     __test__ = False  # keep pytest from trying to collect this class
 
@@ -36,21 +40,20 @@ class TestCase:
     file: str
     line: int
     end_line: int
-    node: ast.FunctionDef | ast.AsyncFunctionDef
-    class_node: ast.ClassDef | None = None
-
-    @property
-    def class_name(self) -> str | None:
-        return self.class_node.name if self.class_node else None
+    node: Any
+    class_node: Any = None
+    class_name: str | None = None  # nested classes joined with "."
+    namespace: str | None = None  # C# only
+    language: str = "python"
 
     @property
     def qualified_name(self) -> str:
-        return f"{self.class_name}::{self.name}" if self.class_node else self.name
+        return f"{self.class_name}::{self.name}" if self.class_name else self.name
 
     @property
     def decorators(self) -> list[ast.expr]:
-        """Decorators on the test itself plus those inherited from its class."""
-        inherited = self.class_node.decorator_list if self.class_node else []
+        """Python only: decorators on the test itself plus those inherited from its class."""
+        inherited: list[ast.expr] = self.class_node.decorator_list if self.class_node else []
         return [*inherited, *self.node.decorator_list]
 
 

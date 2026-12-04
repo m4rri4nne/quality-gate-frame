@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<test-run id="0" start-time="2026-12-02 10:00:00Z" end-time="2026-12-02 10:00:05Z">
+<test-suite type="Assembly" name="Shop.Tests.dll">
+<test-case name="AddsItem" methodname="AddsItem" classname="Shop.Tests.CartTests" result="Passed" duration="0.01"></test-case>
+<test-case name="Sum(1,2)" methodname="Sum" classname="Shop.Tests.CartTests" result="Passed" duration="0.002"></test-case>
+<test-case name="Sum(2,3)" methodname="Sum" classname="Shop.Tests.CartTests" result="Passed" duration="0.002"></test-case>
+<test-case name="LoadsPrices" methodname="LoadsPrices" classname="Shop.Tests.CartTests" result="Passed" duration="0.4"></test-case>
+<test-case name="TotalIsComputed" methodname="TotalIsComputed" classname="Shop.Tests.CartTests" result="Passed" duration="0.03"></test-case>
+<test-case name="RemovedLongAgo" methodname="RemovedLongAgo" classname="Shop.Tests.CartTests" result="Passed" duration="0.1"></test-case>
+</test-suite>
+</test-run>
