@@ -3,7 +3,13 @@ from __future__ import annotations
 import textwrap
 
 from tqf.adapters.python import PytestAdapter
-from tqf.analyzers.static.rules import NoAssertion, TrivialAssertion, UndocumentedSkip
+from tqf.analyzers.static.rules import (
+    NoAssertion,
+    TooManyAssertions,
+    TrivialAssertion,
+    UndocumentedSkip,
+)
+from tqf.core.engine import Engine
 from tqf.core.models import Finding
 from tqf.core.rule import Rule
 
@@ -129,3 +135,17 @@ def test_tq004_skip_call_in_body_and_unittest() -> None:
     """
     findings = run(UndocumentedSkip(), src)
     assert sorted(f.test for f in findings) == ["TestC::test_c", "TestC::test_d", "test_a"]
+
+
+# --- TQ005 -------------------------------------------------------------------
+
+
+def test_tq005_flags_only_above_the_limit() -> None:
+    at_limit = "def test_a(x):\n" + "    assert x == 1\n" * 10
+    assert run(TooManyAssertions(), at_limit) == []
+    findings = run(TooManyAssertions(), at_limit + "    assert x == 1\n")
+    assert [(f.rule_id, f.severity, f.line) for f in findings] == [("TQ005", "info", 1)]
+
+
+def test_tq005_is_loaded_by_the_engine() -> None:
+    assert "TQ005" in [rule.id for rule in Engine().rules]

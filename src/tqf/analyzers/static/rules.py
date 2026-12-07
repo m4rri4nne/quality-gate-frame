@@ -1,6 +1,6 @@
 """Static rule catalog (TQ0xx). Rules read `TestCase.facts` only, so they work for any language.
 
-Phase 1: TQ001, TQ002, TQ004.
+Phase 1: TQ001, TQ002, TQ004, TQ005.
 """
 
 from __future__ import annotations
@@ -68,4 +68,23 @@ class UndocumentedSkip(Rule):
         return findings
 
 
-BUILTIN_RULES: tuple[type[Rule], ...] = (NoAssertion, TrivialAssertion, UndocumentedSkip)
+class TooManyAssertions(Rule):
+    id = "TQ005"
+    title = "Test has too many assertions"
+    default_severity = "info"
+    max_assertions = 10
+
+    def check(self, test: TestCase) -> list[Finding]:
+        total = len(test.facts.assertions)
+        if total <= self.max_assertions:
+            return []
+        message = f"{total} assertions (limit {self.max_assertions}); consider splitting the test"
+        return [self.finding(test, test.line, message)]
+
+
+BUILTIN_RULES: tuple[type[Rule], ...] = (
+    NoAssertion,
+    TrivialAssertion,
+    UndocumentedSkip,
+    TooManyAssertions,
+)

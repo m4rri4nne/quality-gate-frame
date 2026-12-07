@@ -43,6 +43,7 @@ uv run tqf rules                         # list the static rules
 | 🙈 **TQ001** | Test with no assertion | no |
 | 🪞 **TQ002** | Trivial assertion (`assert True`, `x == x`, only "not null") | no |
 | 🤐 **TQ004** | Skip / xfail without a reason | no |
+| 📚 **TQ005** | More than 10 assertions in one test | no |
 | 🐢 **TQ101** | Slow test | yes |
 | 📉 **TQ102** | Test slower than its own median | yes |
 | 🧩 **TQ110** | Test skipped or errored because test data is missing | yes |
@@ -88,7 +89,7 @@ Add `--max-slow-tests N` to set a limit for the `slow_tests` metric (no limit by
 ## 🌍 Languages
 
 Static rules are shared across languages: each adapter extracts neutral `TestFacts` (assertions and
-skip markers) from its syntax tree, and TQ001/TQ002/TQ004 read only those facts. 💞
+skip markers) from its syntax tree, and TQ001/TQ002/TQ004/TQ005 read only those facts. 💞
 
 ### 🐍 Python
 
