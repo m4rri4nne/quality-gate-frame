@@ -51,6 +51,10 @@ def analyze(
     slow_test: Annotated[
         float, typer.Option(help="Seconds above which a test is reported as slow (TQ101).")
     ] = 1.0,
+    max_slow_tests: Annotated[
+        int | None,
+        typer.Option(min=0, help="Maximum number of slow tests (default: no limit)."),
+    ] = None,
     suite_budget: Annotated[
         float, typer.Option(help="Suite time budget in seconds (DORA: under 10 minutes).")
     ] = 600.0,
@@ -70,7 +74,11 @@ def analyze(
     ] = None,
 ) -> None:
     """Analyze the quality of the tests under PATHS (default: current directory)."""
-    cfg = DurationConfig(slow_test_seconds=slow_test, suite_budget_seconds=suite_budget)
+    cfg = DurationConfig(
+        slow_test_seconds=slow_test,
+        suite_budget_seconds=suite_budget,
+        max_slow_tests=max_slow_tests,
+    )
     data_cfg = DataConstraintConfig(min_self_sufficient_pct=min_self_sufficient)
     engine = Engine(analyzers=[DurationAnalyzer(cfg), DataConstraintAnalyzer(data_cfg)])
     report = engine.analyze(paths or [Path(".")], junit=junit or [])

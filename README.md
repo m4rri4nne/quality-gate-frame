@@ -62,6 +62,8 @@ uv run tqf analyze tests --junit "reports/junit-*.xml" --slow-test 1.0 --suite-b
 uv run tqf analyze examples/bad_tests --junit "examples/reports/junit-*.xml"
 ```
 
+Add `--max-slow-tests N` to set a limit for the `slow_tests` metric (no limit by default).
+
 ### 📋 What you get
 
 - **Duration:** TQ101, TQ102 and the `suite_duration` metric, checked against the 10-minute DORA budget.
