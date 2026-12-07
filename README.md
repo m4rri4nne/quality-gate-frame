@@ -79,3 +79,13 @@ assertions; skips are `it.skip`, `test.fixme('t', fn)`, `describe.skip`, and Pla
 in-describe `test.skip(cond, 'reason')`. Limits: assertions inside helper functions / page objects are
 not seen, and tests with runtime-built titles (`${x}`, `%s`) cannot be matched to results. JavaScript
 files are not discovered. Extend the sets in `src/tqf/adapters/typescript/facts.py` for other libraries.
+
+## DORA report (optional, in the pipeline)
+
+In GitHub Actions, use **Run workflow** and check **Run the DORA report**. `scripts/dora_report.py`
+writes to the log and to the run summary:
+
+- test automation, per suite: duration, self-sufficient tests and failed tests;
+- delivery, last 30 days, **approximated** from pushes to the default branch (there are no real
+  deployments): a successful pipeline counts as a deployment and a failed one as a failed change.
+  Failing tests do not fail this pipeline, so they do not count towards the change failure rate.
