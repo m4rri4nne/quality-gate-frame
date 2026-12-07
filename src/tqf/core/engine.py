@@ -15,13 +15,25 @@ from tqf.analyzers.dynamic.data_constraint import DataConstraintAnalyzer
 from tqf.analyzers.dynamic.duration import DurationAnalyzer
 from tqf.analyzers.static.rules import BUILTIN_RULES
 from tqf.core.context import RunContext
-from tqf.core.models import Finding, Report
+from tqf.core.models import Failure, Finding, Report, RunResult
 from tqf.core.rule import Rule
 
 
 def load_rules() -> list[Rule]:
     """Phase 2 will add entry-point (`tqf.rules`) discovery and config filtering here."""
     return [cls() for cls in BUILTIN_RULES]
+
+
+def _failure(ctx: RunContext, result: RunResult) -> Failure:
+    test = ctx.lookup(result.classname, result.name)
+    if test is None:
+        name = "::".join(p for p in (result.classname, result.name) if p)
+        return Failure(name, result.outcome, result.message)
+    # keep the result's arguments, so parametrized cases stay distinguishable
+    name = result.name if test.language == "typescript" else result.name.rsplit(".", 1)[-1]
+    if test.class_name and test.language != "typescript":
+        name = f"{test.class_name}::{name}"
+    return Failure(name, result.outcome, result.message, test.file, test.line)
 
 
 class Engine:
@@ -76,6 +88,9 @@ class Engine:
                     report.notes.append(
                         f"{orphans} result(s) in the latest run match no discovered test (ignored)"
                     )
+                report.failures = [
+                    _failure(ctx, r) for r in runs[-1].results if r.outcome in ("failed", "error")
+                ]
                 for analyzer in self.analyzers:
                     result = analyzer.run(ctx)
                     findings.extend(result.findings)

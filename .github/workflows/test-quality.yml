@@ -77,11 +77,32 @@ jobs:
           if-no-files-found: error
 
   analyze:
-    name: TQF analysis
+    name: TQF analysis (${{ matrix.suite }})
     needs: [python-tests, dotnet-tests, typescript-tests]
     # Still analyze what is available if one of the test jobs broke.
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
+    # One job per suite: TQF treats several result files as the history of one suite.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - suite: Python
+            tests: examples/bad_tests
+            artifact: results-python
+            report: junit-python.xml
+          - suite: C#
+            tests: examples/csharp_tests
+            artifact: results-dotnet
+            report: junit-dotnet.xml
+          - suite: Vitest
+            tests: examples/typescript_tests/price.test.ts
+            artifact: results-typescript
+            report: junit-vitest.xml
+          - suite: Playwright
+            tests: examples/typescript_tests/cart.spec.ts
+            artifact: results-typescript
+            report: junit-playwright.xml
     env:
       FORCE_COLOR: "1"
       COLUMNS: "140"
@@ -91,19 +112,7 @@ jobs:
       - run: uv sync --locked
       - uses: actions/download-artifact@v4
         with:
-          pattern: results-*
+          name: ${{ matrix.artifact }}
           path: reports
-          merge-multiple: true
-      # One call per suite: TQF treats several result files as the history of one suite.
-      - name: Analyze Python tests
-        if: ${{ !cancelled() }}
-        run: uv run tqf analyze examples/bad_tests --junit "reports/junit-python.xml"
-      - name: Analyze C# tests
-        if: ${{ !cancelled() }}
-        run: uv run tqf analyze examples/csharp_tests --junit "reports/junit-dotnet.xml"
-      - name: Analyze Vitest tests
-        if: ${{ !cancelled() }}
-        run: uv run tqf analyze examples/typescript_tests/price.test.ts --junit "reports/junit-vitest.xml"
-      - name: Analyze Playwright tests
-        if: ${{ !cancelled() }}
-        run: uv run tqf analyze examples/typescript_tests/cart.spec.ts --junit "reports/junit-playwright.xml"
+      - name: Analyze ${{ matrix.suite }} tests
+        run: uv run tqf analyze ${{ matrix.tests }} --junit "reports/${{ matrix.report }}"

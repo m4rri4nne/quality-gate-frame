@@ -34,6 +34,9 @@ uv run tqf analyze examples/bad_tests --junit "examples/reports/junit-*.xml"   #
 the JUnit message against configurable regexes) and reports `self_sufficient_tests_pct` against
 `--min-self-sufficient` (default 90). It is the DORA "test data doesn't constrain the tests" metric.
 
+Tests that failed or errored in the latest run are listed under "Failed tests", with the first lines
+of their message.
+
 ### Result formats
 
 `--junit` auto-detects the format from the root element: JUnit XML (pytest, JUnit loggers), NUnit 3

@@ -140,6 +140,17 @@ class AnalysisResult:
     metrics: list[Metric] = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class Failure:
+    """A test that failed or errored in the latest run."""
+
+    test: str
+    outcome: Outcome  # "failed" or "error"
+    message: str = ""
+    file: str | None = None  # None: the result matches no discovered test
+    line: int | None = None
+
+
 @dataclass
 class Report:
     tests: list[TestCase] = field(default_factory=list)
@@ -148,6 +159,7 @@ class Report:
     files: list[str] = field(default_factory=list)
     errors: list[str] = field(default_factory=list)  # files that could not be parsed
     notes: list[str] = field(default_factory=list)  # non-fatal remarks (orphan results, ...)
+    failures: list[Failure] = field(default_factory=list)
 
     def count(self, severity: Severity) -> int:
         return sum(1 for f in self.findings if f.severity == severity)

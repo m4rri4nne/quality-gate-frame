@@ -5,6 +5,7 @@ from __future__ import annotations
 from itertools import groupby
 
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from tqf.core.models import Report
@@ -31,6 +32,17 @@ def render(report: Report, console: Console | None = None) -> None:
     for note in report.notes:
         console.print(f"[dim]{note}[/dim]", highlight=False)
 
+    if report.failures:
+        console.print(f"\n[bold red]Failed tests ({len(report.failures)})[/bold red]")
+        for failure in report.failures:
+            where = f"  [dim]{failure.file}:{failure.line}[/dim]" if failure.file else ""
+            console.print(
+                f"  [red]{failure.outcome:<6}[/red] {escape(failure.test)}{where}",
+                highlight=False,
+            )
+            for text in failure.message.strip().splitlines()[:3]:
+                console.print(f"           {escape(text)}", highlight=False)
+
     if report.metrics:
         metrics = Table(title="Metrics", show_header=False, box=None, title_justify="left")
         for m in report.metrics:
@@ -44,6 +56,8 @@ def render(report: Report, console: Console | None = None) -> None:
     summary = Table(title="Summary", show_header=False, box=None, title_justify="left")
     summary.add_row("Files", str(len(report.files)))
     summary.add_row("Tests", str(len(report.tests)))
+    if report.metrics:  # only with test results
+        summary.add_row("Failed tests", str(len(report.failures)))
     for sev in ("error", "warn", "info"):
         summary.add_row(sev, f"[{_STYLE[sev]}]{report.count(sev)}[/{_STYLE[sev]}]")
     console.print()
