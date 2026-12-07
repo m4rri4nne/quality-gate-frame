@@ -1,0 +1,9 @@
+{
+  "name": "tqf-typescript-examples",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "vitest": "^5.1.2"
+  }
+}

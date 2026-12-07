@@ -1,0 +1,109 @@
+name: Test quality
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Test steps use continue-on-error: some examples fail on purpose, and TQF has to
+# analyze the results either way.
+jobs:
+  python-tests:
+    name: Python examples (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Run tests
+        continue-on-error: true
+        run: uv run pytest examples/bad_tests --junitxml=reports/junit-python.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-python
+          path: reports/junit-python.xml
+          if-no-files-found: error
+
+  dotnet-tests:
+    name: C# examples (NUnit + xUnit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Run tests
+        continue-on-error: true
+        run: >
+          dotnet test examples/csharp_tests/ExampleTests.csproj
+          --logger "junit;LogFilePath=${{ github.workspace }}/reports/junit-dotnet.xml"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-dotnet
+          path: reports/junit-dotnet.xml
+          if-no-files-found: error
+
+  typescript-tests:
+    name: TypeScript examples (Vitest + Playwright)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: examples/typescript_tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: examples/typescript_tests/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Run Vitest
+        continue-on-error: true
+        run: npx vitest run --reporter=default --reporter=junit --outputFile.junit=../../reports/junit-vitest.xml
+      - name: Run Playwright
+        continue-on-error: true
+        run: npx playwright test --reporter=list,junit
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: ${{ github.workspace }}/reports/junit-playwright.xml
+      - uses: actions/upload-artifact@v4
+        with:
+          name: results-typescript
+          path: reports/junit-*.xml
+          if-no-files-found: error
+
+  analyze:
+    name: TQF analysis
+    needs: [python-tests, dotnet-tests, typescript-tests]
+    # Still analyze what is available if one of the test jobs broke.
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      FORCE_COLOR: "1"
+      COLUMNS: "140"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: results-*
+          path: reports
+          merge-multiple: true
+      # One call per suite: TQF treats several result files as the history of one suite.
+      - name: Analyze Python tests
+        if: ${{ !cancelled() }}
+        run: uv run tqf analyze examples/bad_tests --junit "reports/junit-python.xml"
+      - name: Analyze C# tests
+        if: ${{ !cancelled() }}
+        run: uv run tqf analyze examples/csharp_tests --junit "reports/junit-dotnet.xml"
+      - name: Analyze Vitest tests
+        if: ${{ !cancelled() }}
+        run: uv run tqf analyze examples/typescript_tests/price.test.ts --junit "reports/junit-vitest.xml"
+      - name: Analyze Playwright tests
+        if: ${{ !cancelled() }}
+        run: uv run tqf analyze examples/typescript_tests/cart.spec.ts --junit "reports/junit-playwright.xml"

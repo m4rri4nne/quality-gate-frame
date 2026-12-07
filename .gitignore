@@ -11,3 +11,11 @@ wheels/
 .mypy_cache/
 .pytest_cache/
 .ruff_cache/
+
+# Test run outputs
+reports/
+!examples/reports/
+node_modules/
+test-results/
+bin/
+obj/
