@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720" font-family="Segoe UI, Arial, sans-serif">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#64748b"/></marker></defs>
+<rect width="1200" height="720" fill="#ffffff"/>
+<text x="40" y="45" font-size="26" font-weight="700" fill="#0f172a">TQF - How "tqf analyze" works</text>
+<g transform="translate(0,-415)">
+<text x="40" y="490" font-size="13" fill="#64748b">TQF never runs the tests</text>
+<rect x="150" y="505" width="360" height="70" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="330.0" y="536.0" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Test source code</text>
+<text x="330.0" y="555.0" font-size="12.5" font-weight="400" fill="#334155" text-anchor="middle">Python, C#, TypeScript</text>
+<rect x="690" y="505" width="360" height="70" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+<text x="870.0" y="536.0" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Results (--junit, optional)</text>
+<text x="870.0" y="555.0" font-size="12.5" font-weight="400" fill="#334155" text-anchor="middle">JUnit, NUnit 3, xUnit v2</text>
+<path d="M330 575 V608" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M870 575 V608" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="150" y="610" width="360" height="70" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+<text x="330.0" y="641.0" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Language adapters</text>
+<text x="330.0" y="660.0" font-size="12.5" font-weight="400" fill="#334155" text-anchor="middle">find and parse the tests</text>
+<rect x="690" y="610" width="360" height="70" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+<text x="870.0" y="641.0" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Result reader</text>
+<text x="870.0" y="660.0" font-size="12.5" font-weight="400" fill="#334155" text-anchor="middle">latest run + history</text>
+<path d="M330 680 V713" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M870 680 V713" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M510 645 H600 V750 H688" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="150" y="715" width="360" height="80" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+<text x="330.0" y="742.0" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Static rules</text>
+<text x="330.0" y="761.0" font-size="12.5" font-weight="400" fill="#334155" text-anchor="middle">TQ001 no assertion, TQ002 trivial assertion</text>
+<text x="330.0" y="779.0" font-size="12.5" font-weight="400" fill="#334155" text-anchor="middle">TQ004 skip without reason, TQ005 too many asserts</text>
+<rect x="690" y="715" width="360" height="80" rx="10" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1.5"/>
+<text x="870.0" y="742.0" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Dynamic analyzers</text>
+<text x="870.0" y="761.0" font-size="12.5" font-weight="400" fill="#334155" text-anchor="middle">TQ101 / TQ102 duration</text>
+<text x="870.0" y="779.0" font-size="12.5" font-weight="400" fill="#334155" text-anchor="middle">TQ110 missing test data</text>
+<path d="M330 795 V820 H600 V848" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M870 795 V820 H600 V848" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="390" y="850" width="420" height="70" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+<text x="600.0" y="881.0" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Report</text>
+<text x="600.0" y="900.0" font-size="12.5" font-weight="400" fill="#334155" text-anchor="middle">findings, metrics, failures and notes</text>
+<rect x="860" y="850" width="300" height="70" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="1010.0" y="881.0" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">--dora (optional)</text>
+<text x="1010.0" y="900.0" font-size="12.5" font-weight="400" fill="#334155" text-anchor="middle">DORA metrics from GitHub Actions</text>
+<path d="M860 885 H812" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="6 4"/>
+<path d="M600 920 V953" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="390" y="955" width="420" height="55" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+<text x="600.0" y="987.5" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Console report</text>
+<path d="M600 1010 V1043" fill="none" stroke="#64748b" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="300" y="1045" width="600" height="65" rx="10" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="600.0" y="1073.5" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">--agent (optional)</text>
+<text x="600.0" y="1092.5" font-size="12.5" font-weight="400" fill="#334155" text-anchor="middle">Strands + Gemini agent judges findings and suggests fixes</text>
+</g></svg>
