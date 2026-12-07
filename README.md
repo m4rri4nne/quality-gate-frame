@@ -1,90 +1,194 @@
-# TQF - Test Quality Framework
+<div align="center">
 
-Analyzes the quality of the tests themselves (static rules today; dynamic signals and an LLM judge later).
+# 🧪✨ TQF - Test Quality Framework ✨🧪
 
-## Development
+**Who tests the tests? 🐣 TQF does!**
+
+Analyzes the quality of the tests themselves<br>
+(static rules and dynamic signals today, an LLM judge later 🤖)
+
+[![Test quality](https://github.com/m4rri4nne/quality-gate-frame/actions/workflows/test-quality.yml/badge.svg)](https://github.com/m4rri4nne/quality-gate-frame/actions/workflows/test-quality.yml)
+![Python](https://img.shields.io/badge/python-3.12%2B-ffb6c1)
+
+🐍 Python  •  🔷 C#  •  🟦 TypeScript
+
+[🚀 Quick start](#-quick-start) •
+[🔍 Rules](#-what-tqf-looks-for) •
+[⏱️ Test results](#️-analyzing-test-results) •
+[🌍 Languages](#-languages) •
+[📊 DORA](#-dora-metrics-optional) •
+[🤖 Pipeline](#-pipeline) •
+[🛠️ Development](#️-development)
+
+</div>
+
+---
+
+## 🚀 Quick start
 
 ```bash
-uv sync                      # create .venv and install everything
-uv run tqf analyze examples/bad_tests
-uv run tqf rules
-uv run pytest
-uv run ruff check . && uv run mypy
+uv sync                                  # create .venv and install everything
+uv run tqf analyze examples/bad_tests    # try it on the demo tests
+uv run tqf rules                         # list the static rules
 ```
 
-## Status
+> 💡 TQF **never runs your tests**. It reads the test code and, optionally, the result files.
 
-Phase 1 (core): pytest/unittest discovery via `ast`, rules TQ001 (no assertion), TQ002 (trivial assertion),
-TQ004 (skip/xfail without reason), console reporter. `examples/bad_tests` is the demo target.
+---
 
-## Dynamic analysis (after the test run)
+## 🔍 What TQF looks for
 
-TQF never runs your tests. Run them as usual with `pytest --junitxml=reports/junit-<run>.xml`, then
-analyze the artifacts in a separate, non-blocking step; older files act as history:
+| Rule | What it catches | Needs results? |
+|---|---|:---:|
+| 🙈 **TQ001** | Test with no assertion | no |
+| 🪞 **TQ002** | Trivial assertion (`assert True`, `x == x`, only "not null") | no |
+| 🤐 **TQ004** | Skip / xfail without a reason | no |
+| 🐢 **TQ101** | Slow test | yes |
+| 📉 **TQ102** | Test slower than its own median | yes |
+| 🧩 **TQ110** | Test skipped or errored because test data is missing | yes |
+
+---
+
+## ⏱️ Analyzing test results
+
+Run your tests as usual, then analyze the result files in a separate, non-blocking step.
+Older files act as history. 🕰️
 
 ```bash
+pytest --junitxml=reports/junit-1.xml
 uv run tqf analyze tests --junit "reports/junit-*.xml" --slow-test 1.0 --suite-budget 600
-uv run tqf analyze examples/bad_tests --junit "examples/reports/junit-*.xml"   # demo
+
+# 🎀 demo
+uv run tqf analyze examples/bad_tests --junit "examples/reports/junit-*.xml"
 ```
 
-`DurationAnalyzer`: TQ101 (slow test), TQ102 (regression vs. the test's own median), and the
-`suite_duration` metric checked against the 10-minute DORA budget.
+### 📋 What you get
 
-`DataConstraintAnalyzer`: TQ110 flags tests skipped/errored because test data is missing (matched on
-the JUnit message against configurable regexes) and reports `self_sufficient_tests_pct` against
-`--min-self-sufficient` (default 90). It is the DORA "test data doesn't constrain the tests" metric.
+- **Duration:** TQ101, TQ102 and the `suite_duration` metric, checked against the 10-minute DORA budget.
+- **Test data:** TQ110 (matched on the result message against configurable regexes) and
+  `self_sufficient_tests_pct`, checked against `--min-self-sufficient` (default 90). It is the DORA
+  "test data doesn't constrain the tests" metric.
+- **Failed tests:** tests that failed or errored in the latest run, with the first lines of their message.
 
-Tests that failed or errored in the latest run are listed under "Failed tests", with the first lines
-of their message.
+### 📦 Result formats
 
-### Result formats
+`--junit` auto-detects the format from the root element:
 
-`--junit` auto-detects the format from the root element: JUnit XML (pytest, JUnit loggers), NUnit 3
-(`TestResult.xml`) and xUnit.net v2 (`-xml`). NUnit 2 and xUnit v3 are reported as unsupported.
+| Format | Supported |
+|---|:---:|
+| JUnit XML (pytest, JUnit loggers) | ✅ |
+| NUnit 3 (`TestResult.xml`) | ✅ |
+| xUnit.net v2 (`-xml`) | ✅ |
+| NUnit 2, xUnit v3 | ❌ reported as unsupported |
 
-### C# support
+---
 
-`tqf analyze` also discovers C# tests (`*.cs`, via tree-sitter): NUnit (`[Test]`, `[TestCase]`),
-xUnit (`[Fact]`, `[Theory]`) and MSTest (`[TestMethod]`). Results map by `Namespace.Class` + method,
-so the dynamic analyzers (TQ101, TQ102, TQ110) work on .NET result files:
+## 🌍 Languages
+
+Static rules are shared across languages: each adapter extracts neutral `TestFacts` (assertions and
+skip markers) from its syntax tree, and TQ001/TQ002/TQ004 read only those facts. 💞
+
+### 🐍 Python
+
+pytest and unittest tests, discovered via `ast`.
+
+### 🔷 C#
+
+NUnit (`[Test]`, `[TestCase]`), xUnit (`[Fact]`, `[Theory]`) and MSTest (`[TestMethod]`), discovered
+in `*.cs` files via tree-sitter. Results map by `Namespace.Class` + method.
 
 ```bash
 uv run tqf analyze examples/csharp_tests --junit "examples/reports_dotnet/TestResult-*.xml"
 ```
 
-Static rules are shared across languages: each adapter extracts neutral `TestFacts` (assertions and
-skip markers) from its syntax tree, and TQ001/TQ002/TQ004 read only those facts. C# understands
-NUnit/xUnit/MSTest `Assert.*`, FluentAssertions, Shouldly and mock `Verify`/`Received`; a test using
-another assertion library looks assertion-free, so extend the sets in
-`src/tqf/adapters/csharp/facts.py`. Tests inherited from a base class are not mapped.
+<details>
+<summary>🔎 Assertions understood and limits</summary>
 
-### TypeScript support (Playwright, Jest, Vitest, Mocha)
+- NUnit/xUnit/MSTest `Assert.*`, FluentAssertions, Shouldly and mock `Verify`/`Received`.
+- A test using another assertion library looks assertion-free: extend the sets in
+  `src/tqf/adapters/csharp/facts.py`.
+- Tests inherited from a base class are not mapped.
 
-`tqf analyze` also discovers TypeScript tests (`*.spec.ts`, `*.test.ts`, `.tsx/.mts/.cts`, or anything
-under `__tests__/`; a file named explicitly is always read) via tree-sitter. It understands
-`test` / `it` / `describe`, `test.describe(.serial/.parallel)`, `.only/.skip/.fixme/.fail`, `.each`,
-`xit`/`xtest`/`xdescribe`, and tests declared in loops. Hooks, `test.use`, `test.extend` and
-`test.step` are ignored. A test is identified by file + title path (`describe › test`).
+</details>
 
-Results map from Playwright's JUnit reporter (`classname` = file, `name` = `describe › test`), Vitest's
-(`describe > test`) and jest-junit's defaults (title only; ambiguous titles are ignored):
+### 🟦 TypeScript (Playwright, Jest, Vitest, Mocha)
+
+Discovered via tree-sitter in `*.spec.ts`, `*.test.ts`, `.tsx/.mts/.cts`, or anything under
+`__tests__/` (a file named explicitly is always read). A test is identified by file + title path
+(`describe › test`).
 
 ```bash
 npx playwright test --reporter=junit          # PLAYWRIGHT_JUNIT_OUTPUT_FILE=reports/junit-1.xml
 uv run tqf analyze examples/typescript_tests --junit "reports/junit-*.xml"
 ```
 
-Facts: `expect(...)` chains (incl. `expect.soft`/`expect.poll`, chai) and `assert`/`assert.*` count as
-assertions; skips are `it.skip`, `test.fixme('t', fn)`, `describe.skip`, and Playwright's in-test or
-in-describe `test.skip(cond, 'reason')`. Limits: assertions inside helper functions / page objects are
-not seen, and tests with runtime-built titles (`${x}`, `%s`) cannot be matched to results. JavaScript
-files are not discovered. Extend the sets in `src/tqf/adapters/typescript/facts.py` for other libraries.
+<details>
+<summary>🔎 Syntax understood, result mapping and limits</summary>
 
-## DORA metrics (optional)
+**Syntax:** `test` / `it` / `describe`, `test.describe(.serial/.parallel)`, `.only/.skip/.fixme/.fail`,
+`.each`, `xit`/`xtest`/`xdescribe`, and tests declared in loops. Hooks, `test.use`, `test.extend` and
+`test.step` are ignored.
 
-`tqf analyze ... --dora` (off by default) adds a DORA table to the report. In GitHub Actions, use
-**Run workflow** and check **Show DORA metrics in the analysis**.
+**Results** map from:
 
-The numbers cover the last 30 days and are **approximated** from pushes to the default branch (there
-are no real deployments): a successful workflow counts as a deployment and a failed one as a failed
-change. Failing tests do not fail this pipeline, so they do not count towards the change failure rate.
+- Playwright's JUnit reporter (`classname` = file, `name` = `describe › test`)
+- Vitest's (`describe > test`)
+- jest-junit's defaults (title only; ambiguous titles are ignored)
+
+**Assertions:** `expect(...)` chains (incl. `expect.soft`/`expect.poll`, chai) and `assert`/`assert.*`.
+
+**Skips:** `it.skip`, `test.fixme('t', fn)`, `describe.skip`, and Playwright's in-test or in-describe
+`test.skip(cond, 'reason')`.
+
+**Limits:** assertions inside helper functions / page objects are not seen, tests with runtime-built
+titles (`${x}`, `%s`) cannot be matched to results, and JavaScript files are not discovered. Extend
+the sets in `src/tqf/adapters/typescript/facts.py` for other libraries.
+
+</details>
+
+---
+
+## 📊 DORA metrics (optional)
+
+Add `--dora` (off by default) to get an extra DORA table in the report:
+
+```bash
+uv run tqf analyze <tests> --junit "<results>" --dora    # needs the GitHub Actions environment
+```
+
+In GitHub Actions, use **Run workflow** and check **Show DORA metrics in the analysis**. 🌟
+
+> ⚠️ The numbers cover the last 30 days and are **approximated** from pushes to the default branch
+> (there are no real deployments): a successful workflow counts as a deployment and a failed one as a
+> failed change. Failing tests do not fail this pipeline, so they do not count towards the change
+> failure rate.
+
+---
+
+## 🤖 Pipeline
+
+[`test-quality.yml`](.github/workflows/test-quality.yml) runs on pushes to `master`, on pull requests
+and manually:
+
+1. 🧪 The example tests run in parallel: Python, C# and TypeScript.
+2. 🔍 TQF analyzes each suite in its own parallel job and prints the report in the log.
+
+> 🌸 Some examples fail **on purpose**, so you can see TQF in action. Those failures do not break the
+> pipeline.
+
+---
+
+## 🛠️ Development
+
+```bash
+uv run pytest
+uv run ruff check . && uv run mypy
+```
+
+---
+
+<div align="center">
+
+Made with 💖 for happier test suites
+
+</div>
