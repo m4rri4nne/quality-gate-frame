@@ -165,6 +165,28 @@ In GitHub Actions, use **Run workflow** and check **Show DORA metrics in the ana
 
 ---
 
+## 🧠 Agent review (optional)
+
+A [Strands](https://strandsagents.com) agent reads the findings, says whether each one makes sense
+(`valid`, `false_positive`, `unsure`) and suggests a fix.
+
+```bash
+uv sync --extra agent
+uv run tqf analyze examples/bad_tests --agent
+```
+
+It uses Gemini (`gemini-3.8-flash`; change it with `--agent-model`). Put your key in a `.env` file
+in the folder you run `tqf` from (it is git-ignored), or export it:
+
+```bash
+GEMINI_API_KEY=your-key
+```
+
+> ⚠️ `--agent` sends test files, and any project source file the agent opens, to Google.
+> It costs money per file with findings. The verdicts are advisory and never change the findings.
+
+---
+
 ## 🤖 Pipeline
 
 [`test-quality.yml`](.github/workflows/test-quality.yml) runs on pushes to `master`, on pull requests

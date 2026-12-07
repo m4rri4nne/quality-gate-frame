@@ -10,10 +10,12 @@ from rich.console import Console
 from rich.table import Table
 
 from tqf import __version__
+from tqf.analyzers.agent import DEFAULT_MODEL, review_findings, strands_ask
 from tqf.analyzers.delivery import add_dora
 from tqf.analyzers.dynamic.data_constraint import DataConstraintAnalyzer, DataConstraintConfig
 from tqf.analyzers.dynamic.duration import DurationAnalyzer, DurationConfig
 from tqf.core.engine import Engine, load_rules
+from tqf.core.models import Report
 from tqf.reporters import console as console_reporter
 
 app = typer.Typer(help="TQF - Test Quality Framework", no_args_is_help=True, add_completion=False)
@@ -59,6 +61,13 @@ def analyze(
         bool,
         typer.Option("--dora", help="Add DORA delivery metrics (needs the GitHub Actions env)."),
     ] = False,
+    agent: Annotated[
+        bool,
+        typer.Option("--agent", help="AI review of the findings (sends source code to the model)."),
+    ] = False,
+    agent_model: Annotated[
+        str | None, typer.Option(help=f"Gemini model ID for --agent (default: {DEFAULT_MODEL}).")
+    ] = None,
 ) -> None:
     """Analyze the quality of the tests under PATHS (default: current directory)."""
     cfg = DurationConfig(slow_test_seconds=slow_test, suite_budget_seconds=suite_budget)
@@ -68,6 +77,22 @@ def analyze(
     if dora:
         add_dora(report.dora, report.notes)
     console_reporter.render(report)
+    if agent:
+        shown = len(report.notes)
+        _add_agent_review(report, agent_model)
+        console_reporter.render_reviews(report, report.notes[shown:])
+
+
+def _add_agent_review(report: Report, model: str | None) -> None:
+    try:
+        ask = strands_ask(model, Path.cwd())
+    except ImportError:
+        report.notes.append("--agent needs the extra: uv sync --extra agent")
+        return
+    except ValueError as exc:
+        report.notes.append(str(exc))
+        return
+    review_findings(report, ask, progress=lambda text: typer.echo(text, err=True))
 
 
 @app.command()
