@@ -8,9 +8,19 @@ from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
-from tqf.core.models import Report
+from tqf.core.models import Metric, Report
 
 _STYLE = {"error": "bold red", "warn": "yellow", "info": "cyan"}
+
+
+def _metrics_table(title: str, values: list[Metric]) -> Table:
+    table = Table(title=title, show_header=False, box=None, title_justify="left")
+    for m in values:
+        bound = "limit" if m.direction == "max" else "min"
+        limit = f" ({bound} {m.threshold:g})" if m.threshold is not None else ""
+        style = {True: "green", False: "bold red", None: "white"}[m.ok]
+        table.add_row(m.name, f"[{style}]{m.value:g} {m.unit}[/{style}]{limit}")
+    return table
 
 
 def render(report: Report, console: Console | None = None) -> None:
@@ -43,15 +53,10 @@ def render(report: Report, console: Console | None = None) -> None:
             for text in failure.message.strip().splitlines()[:3]:
                 console.print(f"           {escape(text)}", highlight=False)
 
-    if report.metrics:
-        metrics = Table(title="Metrics", show_header=False, box=None, title_justify="left")
-        for m in report.metrics:
-            bound = "limit" if m.direction == "max" else "min"
-            limit = f" ({bound} {m.threshold:g})" if m.threshold is not None else ""
-            style = {True: "green", False: "bold red", None: "white"}[m.ok]
-            metrics.add_row(m.name, f"[{style}]{m.value:g} {m.unit}[/{style}]{limit}")
-        console.print()
-        console.print(metrics)
+    for title, values in (("Metrics", report.metrics), ("DORA (approximation)", report.dora)):
+        if values:
+            console.print()
+            console.print(_metrics_table(title, values))
 
     summary = Table(title="Summary", show_header=False, box=None, title_justify="left")
     summary.add_row("Files", str(len(report.files)))

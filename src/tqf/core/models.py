@@ -160,6 +160,7 @@ class Report:
     errors: list[str] = field(default_factory=list)  # files that could not be parsed
     notes: list[str] = field(default_factory=list)  # non-fatal remarks (orphan results, ...)
     failures: list[Failure] = field(default_factory=list)
+    dora: list[Metric] = field(default_factory=list)  # only with `--dora`
 
     def count(self, severity: Severity) -> int:
         return sum(1 for f in self.findings if f.severity == severity)
