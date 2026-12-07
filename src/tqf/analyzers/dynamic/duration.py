@@ -36,6 +36,7 @@ class DurationConfig(BaseModel):
     regression_factor: float = Field(default=2.0, gt=1)
     regression_min_delta_seconds: float = Field(default=0.5, ge=0)  # ignore noise on tiny tests
     min_history: int = Field(default=3, ge=1)  # earlier runs needed before judging a regression
+    max_slow_tests: int | None = Field(default=None, ge=0)  # None: no limit
 
 
 def _per_test(ctx: RunContext, run: Run) -> tuple[dict[tuple[str, str], float], int]:
@@ -85,7 +86,7 @@ class DurationAnalyzer:
 
         result.metrics = [
             Metric("suite_duration", round(latest.duration, 3), "s", self.cfg.suite_budget_seconds),
-            Metric("slow_tests", float(slow), "tests"),
+            Metric("slow_tests", float(slow), "tests", self.cfg.max_slow_tests),
         ]
         return result
 

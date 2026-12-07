@@ -11,6 +11,7 @@ from rich.table import Table
 from tqf.core.models import Metric, Report
 
 _STYLE = {"error": "bold red", "warn": "yellow", "info": "cyan"}
+_VERDICT_STYLE = {"valid": "red", "false_positive": "green", "unsure": "yellow"}
 
 
 def _metrics_table(title: str, values: list[Metric]) -> Table:
@@ -67,3 +68,23 @@ def render(report: Report, console: Console | None = None) -> None:
         summary.add_row(sev, f"[{_STYLE[sev]}]{report.count(sev)}[/{_STYLE[sev]}]")
     console.print()
     console.print(summary)
+
+
+def render_reviews(report: Report, notes: list[str], console: Console | None = None) -> None:
+    """The `--agent` section, printed after the report because the agent is much slower."""
+    console = console or Console()
+    for note in notes:
+        console.print(f"[dim]{escape(note)}[/dim]", highlight=False)
+    if report.reviews:
+        console.print("\n[bold]Agent review[/bold] (advisory)")
+        for review in report.reviews:
+            f = review.finding
+            style = _VERDICT_STYLE[review.verdict]
+            console.print(
+                f"  [{style}]{review.verdict}[/{style}]  {f.rule_id}  "
+                f"[dim]{escape(f.file)}:{f.line}[/dim]",
+                highlight=False,
+            )
+            console.print(f"      {escape(review.reason)}", highlight=False)
+            for text in review.suggestion.strip().splitlines():
+                console.print(f"      [green]>[/green] {escape(text)}", highlight=False)

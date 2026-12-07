@@ -62,6 +62,8 @@ uv run tqf analyze tests --junit "reports/junit-*.xml" --slow-test 1.0 --suite-b
 uv run tqf analyze examples/bad_tests --junit "examples/reports/junit-*.xml"
 ```
 
+Add `--max-slow-tests N` to set a limit for the `slow_tests` metric (no limit by default).
+
 ### 📋 What you get
 
 - **Duration:** TQ101, TQ102 and the `suite_duration` metric, checked against the 10-minute DORA budget.
@@ -162,6 +164,28 @@ In GitHub Actions, use **Run workflow** and check **Show DORA metrics in the ana
 > (there are no real deployments): a successful workflow counts as a deployment and a failed one as a
 > failed change. Failing tests do not fail this pipeline, so they do not count towards the change
 > failure rate.
+
+---
+
+## 🧠 Agent review (optional)
+
+A [Strands](https://strandsagents.com) agent reads the findings, says whether each one makes sense
+(`valid`, `false_positive`, `unsure`) and suggests a fix.
+
+```bash
+uv sync --extra agent
+uv run tqf analyze examples/bad_tests --agent
+```
+
+It uses Gemini (`gemini-3.8-flash`; change it with `--agent-model`). Put your key in a `.env` file
+in the folder you run `tqf` from (it is git-ignored), or export it:
+
+```bash
+GEMINI_API_KEY=your-key
+```
+
+> ⚠️ `--agent` sends test files, and any project source file the agent opens, to Google.
+> It costs money per file with findings. The verdicts are advisory and never change the findings.
 
 ---
 
